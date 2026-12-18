@@ -1,0 +1,65 @@
+@baseUrl = http://localhost:5286
+@productId = 33333333-3333-3333-3333-333333333333
+
+### 1. List Seeded Products (check stock quantities)
+GET {{baseUrl}}/api/products
+X-Correlation-Id: demo-corr-001
+
+### 2. Create Order (with Idempotency-Key)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Idempotency-Key: order-demo-001
+X-Correlation-Id: demo-corr-002
+
+{
+  "customerId": "CUST-001",
+  "shippingAddress": "Perumahan Pesona Bali E7 No. 10, Kabupaten Bandung",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 5
+    }
+  ]
+}
+
+### 3. Retry Same Create Order (Idempotent Replay - returns same Order ID, stock not deducted twice)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Idempotency-Key: order-demo-001
+X-Correlation-Id: demo-corr-003
+
+{
+  "customerId": "CUST-001",
+  "shippingAddress": "Perumahan Pesona Bali E7 No. 10, Kabupaten Bandung",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 5
+    }
+  ]
+}
+
+### 4. List Orders (with filters & pagination)
+GET {{baseUrl}}/api/orders?customerId=CUST-001&status=Pending&page=1&pageSize=10
+X-Correlation-Id: demo-corr-004
+
+### 5. Get Order By ID (replace with actual Order ID from step 2)
+@orderId = 00000000-0000-0000-0000-000000000000
+GET {{baseUrl}}/api/orders/{{orderId}}
+
+### 6. Confirm Order (Pending -> Confirmed)
+PATCH {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Confirmed",
+  "expectedVersion": 1
+}
+
+### 7. Cancel Order (Pending/Confirmed -> Cancelled, restores stock)
+POST {{baseUrl}}/api/orders/{{orderId}}/cancel
+Content-Type: application/json
+
+{
+  "expectedVersion": 2
+}

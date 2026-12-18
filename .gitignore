@@ -1,0 +1,28 @@
+# .NET build artifacts
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Test results & coverage
+TestResults/
+coverage*.xml
+coverage*.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local secrets / overrides
+appsettings.Local.json
+.env
